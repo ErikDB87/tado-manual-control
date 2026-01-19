@@ -122,8 +122,8 @@ class DeviceActivationStatus(StrEnum):
 class Tado:
   json_content             = { 'Content-Type': 'application/json'}
   access_headers           = None
-  #api = 'https://my.tado.com/api/v2'             ## This was the original URL
-  api = 'http://192.168.1.10:52069/api/v2'         ## This works, thanks to https://github.com/s1adem4n/tado-api-proxy
+  api = 'https://my.tado.com/api/v2'             ## This was the original URL
+  #api = 'http://192.168.1.10:52069/api/v2'         ## This works, thanks to https://github.com/s1adem4n/tado-api-proxy
   api_acme                 = 'https://acme.tado.com/v1'
   api_minder               = 'https://minder.tado.com/v1'
   api_energy_insights      = 'https://energy-insights.tado.com/api'
@@ -805,7 +805,16 @@ class Tado:
       payload = {'homePresence': 'AWAY'}
 
     self._api_call('homes/%i/presenceLock' % self.id, payload, method='PUT')
+    
+  def remove_home_state(self):
+    """
+    Removes manually set at-home/away state
 
+    Parameters:
+      none
+    """
+
+    self._api_call('homes/%i/presenceLock' % self.id, method='DELETE')
 
   def get_invitations(self):
     """
