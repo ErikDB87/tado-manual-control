@@ -8,6 +8,8 @@ from pyexcel_ods3 import save_data
 from pyexcel_ods3 import get_data
 from collections import OrderedDict
 import webbrowser
+import sys
+import requests
 
 ############################################
 
@@ -15,16 +17,30 @@ import webbrowser
 # Set to 0 or 1. (0 = Celsius, 1 = Fahrenheit)
 temperature_unit_choice = 0
 
+# By default, both paths below are in the same folder as this script.
+script_dir = os.path.dirname(os.path.abspath(__file__))
+
 # The path of the json file where the Tado refresh token is stored.
-#
-# Using the ABSOLUTE PATH is preferable.
-token_file_path = 'refresh_token.json'
+token_file_path = os.path.join(script_dir, 'refresh_token.json')
 
 # The directory in which you want to store the sheets.
-sheets_dir = "schedule-sheets"
+sheets_dir = os.path.join(script_dir, "schedule-sheets")
 
 ############################################
 
+
+def _print_http_errors(exc_type, exc, traceback):
+    if issubclass(exc_type, requests.exceptions.HTTPError):
+        print(exc, file=sys.stderr)
+        if exc.response is not None and exc.response.status_code == 429:
+            print("You've probably reached tado's API limit.", file=sys.stderr)
+            print("Rate limit:", exc.response.headers.get("ratelimit"), file=sys.stderr)
+    else:
+        sys.__excepthook__(exc_type, exc, traceback)
+
+
+# A hook rather than try/except, because the login below already calls the API.
+sys.excepthook = _print_http_errors
 
 t = Tado(token_file_path=token_file_path)
 temperature_units = ["celsius", "fahrenheit"]
@@ -269,7 +285,8 @@ def get_home_state():
     
     
 def remove_home_state():
-    print(t.remove_home_state())
+    # libtado has no method for this.
+    t._api_call('homes/%i/presenceLock' % t.id, method='DELETE')
 
     
 def set_home_state(state):
@@ -340,5 +357,5 @@ if __name__ == "__main__":
         state = eval(args.state[0])
         set_home_state(state)
         
-    elif args.subcommands == "get_rate_limit_info":
-        get_rate_limit_info()
+    # Costs no extra call: libtado keeps the headers of the last response.
+    get_rate_limit_info()

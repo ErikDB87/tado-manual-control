@@ -1,2 +1,2 @@
-libtado
+libtado==4.3.1
 pyexcel_ods3
