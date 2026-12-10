@@ -14,8 +14,12 @@ import webbrowser
 ### VARIABLES WHICH NEED TO BE SET ONCE: ###
 # Set to 0 or 1. (0 = Celsius, 1 = Fahrenheit)
 temperature_unit_choice = 0
+
 # The path of the json file where the Tado refresh token is stored.
+#
+# Using the ABSOLUTE PATH is preferable.
 token_file_path = 'refresh_token.json'
+
 # The directory in which you want to store the sheets.
 sheets_dir = "schedule-sheets"
 
@@ -334,8 +338,6 @@ if __name__ == "__main__":
         
     elif args.subcommands == "set_home_state":
         state = eval(args.state[0])
-        print(state)
-        print(type(state))
         set_home_state(state)
         
     elif args.subcommands == "get_rate_limit_info":
